@@ -1,0 +1,20 @@
+[
+  {
+    "type": "caption",
+    "topic": "dog",
+    "output": "1. Fur real, I have the cutest best friend in the world! 🐾✨ #DogLife #Pawsome \n\n2. 100% good boy, 200% obsessed with belly rubs. 🥰🐶 #HappyPup #DogMom\n\n3. Life is ruff, but cuddles make everything better! 🦴❤️ #TailWags #DogLovers",
+    "timestamp": "2026-12-24T12:23:15"
+  },
+  {
+    "type": "tweet",
+    "topic": "cat",
+    "output": "My cat stared at the wall for 10 minutes, meowed at a ghost, and is now asleep like she worked a double shift. 🐈 #CatLife",
+    "timestamp": "2026-12-24T12:23:38"
+  },
+  {
+    "type": "blog outline",
+    "topic": "fashion",
+    "output": "Title: Spring Fashion Trends You Need to Try Right Now\n1. Bold Pastels - Incorporate soft yet vibrant shades like lavender and pistachio into your daily wardrobe.\n2. Statement Denim - Upgrade your classic jeans with patchwork details, oversized silhouettes, and unique washes.\n3. Elevated Comfort - Discover how to style chic loungewear and tailored joggers for a polished daytime look.\n4. Sustainable Accessories - Complete your outfits with eco-friendly bags, vintage jewelry, and timeless footwear.",
+    "timestamp": "2026-12-24T12:23:50"
+  }
+]
