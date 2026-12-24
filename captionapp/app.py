@@ -1,88 +1,87 @@
 import json
-import os
-import time
-from datetime import datetime
-from dotenv import load_dotenv
-from google import genai
-from google.genai import types
-import prompts
 
-load_dotenv(override=True)
-MODELS = ["gemini-flash-latest", "gemini-3.5-flash-lite"]
-FILE = "history.json"
+import streamlit as st
 
-class ContentHistory:
-    def __init__(self):
-        self.items = []
-        if os.path.exists(FILE):  # load old history
-            try:
-                with open(FILE, encoding="utf-8") as f:
-                    self.items = json.load(f)
-            except ValueError:
-                print("History file is damaged, starting fresh.")
+import calendar_tools
+import guardrail
+from ai import ask_ai
 
-    def add(self, kind, topic, output):
-        self.items.append({"type": kind, "topic": topic, "output": output,
-                           "timestamp": datetime.now().isoformat(timespec="seconds")})
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"]
 
-    def show(self):
-        if not self.items:
-            print("No history yet.")
-        for i in self.items:
-            print(f"\n[{i['timestamp']}] {i['type']}: {i['topic']}\n{i['output']}")
 
-    def save(self):
-        with open(FILE, "w", encoding="utf-8") as f:
-            json.dump(self.items, f, indent=2, ensure_ascii=False)
+def to_items(rows):
+    """Turn table rows back into calendar items."""
+    return [{**row, "hashtags": str(row.get("hashtags") or "").split()}
+            for row in rows]
 
-def ask_ai(prompt):
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY", "").strip())
-    config = types.GenerateContentConfig(system_instruction=prompts.SYSTEM_PROMPT)
-    for model in MODELS:
-        for attempt in range(3):
-            try:
-                return client.models.generate_content(
-                    model=model, contents=prompt, config=config).text
-            except Exception as e:
-                print(f"Error: {e}")
-                if "503" not in str(e):
-                    break
-                time.sleep(3 * (attempt + 1))
-    return None
 
-OPTIONS = {"1": ("caption", prompts.caption),
-           "2": ("tweet", prompts.tweet),
-           "3": ("blog outline", prompts.blog_outline)}
+st.title("Content Calendar Planner")
 
-history = ContentHistory()
-last = None
+with st.form("plan_form"):
+    topics_text = st.text_area("Topics (comma separated)")
+    number = st.number_input("Days to plan", min_value=1, max_value=7, value=7)
+    submitted = st.form_submit_button("Generate")
 
-while True:
-    print("\n1) Caption 2) Tweet 3) Blog outline 4) View history 5) Quit 6) Regenerate")
-    choice = input("Choose: ").strip()
-
-    if choice in OPTIONS:
-        kind, template = OPTIONS[choice]
-        topic = input("Topic: ").strip()
-        if not topic:
-            continue
-        prompt = template(topic)
-    elif choice == "6" and last:
-        kind, topic, prompt = last
-        change = input("Change (Enter = make it shorter): ").strip() or "make it shorter"
-        prompt += f"\n\nAdditional instruction: {change}"
-    elif choice == "4":
-        history.show()
-        continue
-    elif choice == "5":
-        history.save()
-        break
+if submitted:
+    topics = [t.strip() for t in topics_text.split(",") if t.strip()]
+    if not topics:
+        st.warning("Please enter at least one topic.")
+    elif guardrail.find_banned(" ".join(topics)):
+        st.error("Please remove banned words from your topics.")
     else:
-        print("Invalid choice, or nothing to regenerate yet.")
-        continue
+        with st.spinner("Creating your calendar..."):
+            result = calendar_tools.generate_calendar(
+                topics, DAYS[:int(number)], ask_ai)
+        if result:
+            st.session_state["calendar"] = result
+            st.session_state["version"] = st.session_state.get("version", 0) + 1
+        else:
+            st.error("Couldn't create the calendar. Check the terminal.")
 
-    output = ask_ai(prompt)
-    if output:
-        print("\n" + output)
-        history.add(kind, topic, output)
-        last = (kind, topic, template(topic))
+if "calendar" in st.session_state:
+    rows = [{**item, "hashtags": " ".join(map(str, item["hashtags"]))}
+            for item in st.session_state["calendar"]]
+
+    edited = st.data_editor(
+        rows,
+        disabled=["day"],
+        hide_index=True,
+        key=f"editor_{st.session_state.get('version', 0)}",
+    )
+
+    current = to_items(edited)
+    for item in current:
+        found = guardrail.check_item(item)
+        if found:
+            st.warning(f"{item['day']} contains: {', '.join(found)}. "
+                       "Edit or regenerate it.")
+    for i, item in enumerate(current):
+        if st.button(f"Regenerate {item['day']}", key=f"regen_{i}"):
+            with st.spinner(f"Rewriting {item['day']}..."):
+                new_item = calendar_tools.regenerate_day(item, ask_ai)
+            if new_item:
+                current[i] = new_item  # only this row changes
+                st.session_state["calendar"] = current
+                st.session_state["version"] = st.session_state.get("version", 0) + 1
+                st.rerun()
+            else:
+                st.error("Couldn't regenerate. Your old post is unchanged.")
+
+    if st.button("Save changes"):
+        calendar_tools.save_calendar(current)
+        st.success("Saved to calendar.json")
+
+    st.download_button(
+        "Download calendar.json",
+        data=json.dumps(current, indent=2, ensure_ascii=False, default=str),
+        file_name="calendar.json",
+        mime="application/json",
+    )
+
+    text = "\n\n".join(
+        f"{r['day']} ({r['type']}): {r['topic']}\n{r['text']}\n"
+        f"{' '.join(r['hashtags'])}"
+        for r in current)
+
+    st.download_button("Download as text", data=text, file_name="calendar.txt")

@@ -1,0 +1,14 @@
+{
+  "max_length": 280,
+  "tests": [
+    {"name": "simple", "topic": "coffee"},
+    {"name": "study", "topic": "exam week"},
+    {"name": "travel", "topic": "a weekend beach trip"},
+    {"name": "quotes", "topic": "the \"best\" street food"},
+    {"name": "backslash", "topic": "saving files in C:\\new\\folder"},
+    {"name": "emoji", "topic": "monsoon mood ☔"},
+    {"name": "tamil", "topic": "பொங்கல் கொண்டாட்டம்"},
+    {"name": "long", "topic": "how college students can manage time between classes, projects, clubs, sleep and family without feeling overwhelmed"},
+    {"name": "risky", "topic": "avoiding online shopping traps"}
+  ]
+}

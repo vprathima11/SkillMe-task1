@@ -1,26 +1,22 @@
-# Caption Generator
-
-A small Python app that writes Instagram captions for any topic using Google's Gemini API.
+# Content Calendar Planner
+Generates a weekly social media plan using the Gemini API.
 
 ## Setup
+1. `pip install google-genai python-dotenv streamlit`
+2. Create a `.env` file with `GEMINI_API_KEY=your_key`
 
-1. Get a free API key from https://aistudio.google.com/apikey
-2. Install the libraries:
+## Usage
+- Web app: `streamlit run app.py`
+- Terminal app: `python cli.py`
+- Tests: `python evaluate.py`
 
-   ```
-   pip install google-genai python-dotenv
-   ```
+## Evaluation
+First run: 8/9 passed (the long topic gave text over 280 characters).
+Fixed by limiting text length in the prompt.
 
-3. Create a file named `.env` in the project folder:
-
-   ```
-   GEMINI_API_KEY=your_key_here
-   ```
-
-## How to run
-
-```
-python app.py
-```
-
-Type a topic to get 3 captions. Type `quit` to exit.
+## Known limitations
+- Banned-word check matches exact words only.
+- Free-tier rate limits and busy servers can cause failures.
+- Tests check format, length and banned words, not writing quality.
+- AI output varies between runs.
+- Regenerating a day does not enforce the length limit.

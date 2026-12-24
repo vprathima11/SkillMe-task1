@@ -3,70 +3,77 @@
     "day": "Monday",
     "type": "caption",
     "topic": "dog",
-    "text": "Starting the week with maximum zoomies and zero regrets.",
+    "text": "Monday morning mood: refusing to get out of bed.",
     "hashtags": [
-      "#dogsofinstagram",
-      "#mondaymotivation"
+      "#doglife",
+      "#mondaymood",
+      "#puppylove"
     ]
   },
   {
     "day": "Tuesday",
     "type": "caption",
     "topic": "cat",
-    "text": "Professional supervisor of my keyboard. Do not disturb.",
+    "text": "Mastering the art of the afternoon nap.",
     "hashtags": [
-      "#catlife",
-      "#tuesdaymood"
+      "#catnap",
+      "#tuesdayvibes",
+      "#cats_of_instagram"
     ]
   },
   {
     "day": "Wednesday",
     "type": "caption",
     "topic": "fashion",
-    "text": "Mid-week outfit check: because confidence is your best accessory.",
+    "text": "Mid-week fit check. Bold colors for the win!",
     "hashtags": [
       "#ootd",
-      "#fashionstyle"
+      "#styleinspo",
+      "#fashiongram"
     ]
   },
   {
     "day": "Thursday",
     "type": "caption",
     "topic": "dog",
-    "text": "Throwback to when my human let me pick my own leash. Good times.",
+    "text": "Throwback to park days and muddy paws.",
     "hashtags": [
-      "#doglife",
-      "#tbt"
+      "#dogsofinstagram",
+      "#tbt",
+      "#goodboy"
     ]
   },
   {
     "day": "Friday",
     "type": "caption",
     "topic": "cat",
-    "text": "Weekend mode: officially activated and ready for a 14-hour nap.",
+    "text": "Weekend mode activated. Time to cause some chaos.",
     "hashtags": [
       "#caturday",
-      "#friyay"
+      "#weekendvibes",
+      "#petsofinstagram"
     ]
   },
   {
     "day": "Saturday",
     "type": "caption",
     "topic": "fashion",
-    "text": "Weekend style means looking effortless even when running errands.",
+    "text": "Weekend style: comfort meets chic.",
     "hashtags": [
-      "#weekendstyle",
-      "#streetwear"
+      "#streetstyle",
+      "#weekendlook",
+      "#fashionista"
     ]
   },
   {
     "day": "Sunday",
     "type": "caption",
-    "topic": "dog",
-    "text": "Sunbeam spotting is a full-time Sunday job.",
+    "topic": "fashion",
+    "text": "Sunday lounging in our favorite cozy layers.",
     "hashtags": [
-      "#sundayfunday",
-      "#pets"
+      "#sundaystyle",
+      "#cozyvibes",
+      "#lookoftheday"
     ]
   }
 ]

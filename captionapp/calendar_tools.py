@@ -16,6 +16,7 @@ def build_prompt(topics, days):
         f"Plan content for these days: {', '.join(days)}.\n"
         f"Cover these topics: {json.dumps(topics, ensure_ascii=False)}.\n"
         "Create one object per day, all in a single JSON array.\n"
+        "Each 'text' must be under 200 characters, even if the topic is long.\n"
         "Respond with only valid JSON matching this shape:\n"
         f"[{json.dumps(EXAMPLE_ITEM)}]"
     )
@@ -76,3 +77,25 @@ def show_calendar():
     for i in items:
         print(f"{i['day']:<11}{i['type']:<14}{i['topic'][:16]:<18}{i['text']}")
         print(" " * 43 + " ".join(i["hashtags"]))
+
+def regenerate_day(item, ask_ai):
+    prompt = (
+        "Write a new, different post for this day.\n"
+        f"Current post: {json.dumps(item, ensure_ascii=False)}\n"
+        f"Keep the day as {item['day']} and the same topic and type.\n"
+        "Respond with only a valid JSON array containing that one object."
+    )
+    for attempt in range(3):  # first try + 2 retries
+        reply = ask_ai(prompt)
+        if reply is None:
+            return None
+        try:
+            new_item = parse_and_validate(reply)[0]
+            new_item["day"] = item["day"]
+            new_item["topic"] = item["topic"]
+            new_item["type"] = item["type"]
+            return new_item
+        except ValueError as error:
+            print(f"Attempt {attempt + 1} failed: {error}")
+            prompt += "\nThat was not valid. Return only the JSON array."
+    return None
